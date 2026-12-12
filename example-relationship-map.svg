@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="520" viewBox="0 0 880 520" role="img" aria-labelledby="title desc">
+  <title id="title">虚构的活动筹备小组 / Fictional event team</title>
+  <desc id="desc">角色 A 与角色 B 一起安排时段，与角色 C 确认物资，与角色 D 对接志愿者。 Coordinator A schedules with B, checks supplies with C, and coordinates volunteers with D.</desc>
+  <rect width="880" height="520" rx="24" fill="#f3f6fa"/>
+  <rect x="1" y="1" width="878" height="518" rx="23" fill="none" stroke="#c7d2df" stroke-width="2"/>
+  <g font-family="system-ui, 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif">
+    <text x="42" y="58" fill="#142941" font-size="29" font-weight="700">活动筹备小组</text>
+    <text x="42" y="86" fill="#466079" font-size="16">Event planning team</text>
+    <rect x="713" y="39" width="125" height="32" rx="16" fill="#e0e9f5"/>
+    <text x="775.5" y="60" text-anchor="middle" fill="#304b69" font-size="12" font-weight="650">虚构示例 / Fictional</text>
+    <path d="M42 107H838" stroke="#cbd6e3"/>
+    <g stroke-width="2.5" fill="none" stroke-linecap="round">
+      <path d="M412 233L170 356" stroke="#4d72ae"/>
+      <path d="M440 233V356" stroke="#087b7a"/>
+      <path d="M468 233L710 356" stroke="#8056a3"/>
+    </g>
+    <g fill="#fff" stroke="#c4d2e1">
+      <rect x="202" y="274" width="140" height="47" rx="11"/>
+      <rect x="370" y="274" width="140" height="47" rx="11"/>
+      <rect x="538" y="274" width="140" height="47" rx="11"/>
+    </g>
+    <g text-anchor="middle" fill="#18314b" font-size="14" font-weight="650">
+      <text x="272" y="293">安排时段</text><text x="440" y="293">确认物资</text><text x="608" y="293">对接志愿者</text>
+    </g>
+    <g text-anchor="middle" fill="#466079" font-size="11.5">
+      <text x="272" y="310">Plan the schedule</text><text x="440" y="310">Check supplies</text><text x="608" y="310">Coordinate volunteers</text>
+    </g>
+    <rect x="321" y="143" width="238" height="90" rx="17" fill="#143553"/>
+    <g fill="#fff" font-weight="700"><text x="394" y="179" font-size="20">协调员</text><text x="394" y="205" font-size="14">Coordinator</text></g>
+    <rect x="341" y="169" width="39" height="39" rx="12" fill="#285678"/>
+    <text x="360.5" y="196" text-anchor="middle" fill="#fff" font-size="20" font-weight="700">A</text>
+    <g fill="#fff" stroke="#c4d2e1" stroke-width="1.5">
+      <rect x="52" y="356" width="236" height="86" rx="16"/><rect x="322" y="356" width="236" height="86" rx="16"/><rect x="592" y="356" width="236" height="86" rx="16"/>
+    </g>
+    <g>
+      <rect x="68" y="380" width="38" height="38" rx="12" fill="#e0eafa"/><rect x="338" y="380" width="38" height="38" rx="12" fill="#def3ef"/><rect x="608" y="380" width="38" height="38" rx="12" fill="#eee5f8"/>
+      <g text-anchor="middle" font-size="19" font-weight="700"><text x="87" y="406" fill="#355990">B</text><text x="357" y="406" fill="#126762">C</text><text x="627" y="406" fill="#664486">D</text></g>
+      <g fill="#142941" font-size="18" font-weight="700"><text x="119" y="393">日程负责人</text><text x="389" y="393">物资负责人</text><text x="659" y="393">志愿者联络员</text></g>
+      <g fill="#466079" font-size="13.5"><text x="119" y="416">Schedule lead</text><text x="389" y="416">Supplies lead</text><text x="659" y="416">Volunteer liaison</text></g>
+    </g>
+    <path d="M42 469H838" stroke="#cbd6e3"/>
+    <text x="440" y="494" text-anchor="middle" fill="#466079" font-size="12.5">角色与关系均为虚构 · All roles and relationships are fictional</text>
+  </g>
+</svg>
