@@ -22,8 +22,8 @@ Relationship Map is an offline Windows app for mapping how people are connected.
 
 ## 示例 Example
 
-假设一个小组正在筹备活动。用四个节点表示不同角色，连线标出协调员分别找谁安排时段、确认物资和对接志愿者。下图中的角色与关系均为虚构。
+这张软件截图展示了关系图的全图视图。画布用节点和连线呈现人物关系，左侧可以按关系类别筛选，右下角的小地图可以帮助定位。
 
-Imagine a team planning an event. Four nodes represent the four roles, and each link shows who the coordinator works with on scheduling, supplies, or volunteers. The diagram uses fictional roles and relationships.
+This screenshot shows the full map view. Nodes represent people and lines show their relationships. Use the panel on the left to filter by relationship type and the minimap in the lower right to find your way around.
 
-![虚构活动筹备小组关系图 / Relationship map of a fictional event planning team](example-relationship-map.svg)
+![人际关系图软件截图，显示筛选面板、关系网络和小地图 / Relationship Map screenshot showing the filters, relationship network, and minimap](relationship-map-example.png)
