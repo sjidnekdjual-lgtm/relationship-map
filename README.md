@@ -1,6 +1,6 @@
 # 人际关系图 · Relationship Map
 
-[简体中文](#简体中文) · [English](#english)
+[简体中文](#简体中文) · [English](#english) · [示例 Example](#示例-example)
 
 ## 简体中文
 
@@ -19,3 +19,11 @@ Relationship Map is an offline Windows app for mapping how people are connected.
 - Projects and automatic backups are stored locally. You can restore a backup from within the app.
 
 **Quick start:** Extract the full v1.0 portable folder and double-click `关系星图Atlas.exe`. No installation is required.
+
+## 示例 Example
+
+假设一个小组正在筹备活动。用四个节点表示不同角色，连线标出协调员分别找谁安排时段、确认物资和对接志愿者。下图中的角色与关系均为虚构。
+
+Imagine a team planning an event. Four nodes represent the four roles, and each link shows who the coordinator works with on scheduling, supplies, or volunteers. The diagram uses fictional roles and relationships.
+
+![虚构活动筹备小组关系图 / Relationship map of a fictional event planning team](example-relationship-map.svg)
