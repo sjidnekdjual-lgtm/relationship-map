@@ -20,6 +20,12 @@ Relationship Map is an offline Windows app for mapping how people are connected.
 
 **Quick start:** Extract the full v1.0 portable folder and double-click `关系星图Atlas.exe`. No installation is required.
 
+## 下载与源码 / Downloads and source
+
+在 [v1.0.0 发布页](https://github.com/sjidnekdjual-lgtm/relationship-map/releases/tag/v1.0.0) 下载 Windows x64 便携 ZIP。开发者可以按[构建说明](BUILDING.md)从源码运行或打包。应用源码采用 [MIT 许可证](LICENSE)，署名三日。
+
+Download the Windows x64 portable ZIP from the [v1.0.0 release](https://github.com/sjidnekdjual-lgtm/relationship-map/releases/tag/v1.0.0). See the [build instructions](BUILDING.md) to run or package the app from source. The app source is released under the [MIT License](LICENSE), copyright 三日.
+
 ## 示例 Example
 
 这张软件截图展示了关系图的全图视图。画布用节点和连线呈现人物关系，左侧可以按关系类别筛选，右下角的小地图可以帮助定位。

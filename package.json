@@ -1,0 +1,48 @@
+{
+  "name": "relation-atlas",
+  "productName": "关系星图 Atlas",
+  "version": "1.0.0",
+  "license": "MIT",
+  "description": "普适版离线人物关系星图与名录管理软件（支持自定义类别/颜色/字段、AES-256 加密、自动备份与导入导出）",
+  "author": "三日",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack:portable": "electron-builder --win dir --x64"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8",
+    "rcedit": "^5.0.1"
+  },
+  "build": {
+    "appId": "com.sanri.relationatlas",
+    "productName": "关系星图 Atlas",
+    "copyright": "Copyright © 2026 三日",
+    "directories": {
+      "output": "dist",
+      "buildResources": "assets"
+    },
+    "files": [
+      "electron/**/*",
+      "src/**/*",
+      "assets/icon.png",
+      "assets/icon.ico",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "icon": "assets/icon.ico",
+      "executableName": "关系星图Atlas",
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    }
+  }
+}

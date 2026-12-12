@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>关系星图 Atlas v1.0</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ===================== 1. 欢迎启动台 ===================== -->
+<section id="welcomeView">
+  <div class="welcome-inner">
+    <div class="welcome-hero">
+      <img src="../assets/icon.png" class="welcome-logo" alt="关系星图 Atlas 图标">
+      <div>
+        <h1>关系星图 Atlas <small style="font-size:14px;color:var(--accent)">v1.0</small></h1>
+        <p>离线可复用人物关系星图与名录桌面软件 · 制作者：三日 · 数据本地便携存储，支持 AES-256 加密</p>
+      </div>
+      <div class="welcome-hero-ops">
+        <button id="welcomeOpenFile" class="primary" type="button">📂 打开 .atlas 项目</button>
+        <button id="welcomeTheme" class="icon-btn" type="button" title="切换深色 / 暖纸主题">☀️</button>
+        <button id="welcomeAbout" type="button">ℹ️ 关于与更新</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="welcome-section-title">
+        <span>新建关系星图（内置普适模板，创建后所有关系类别、颜色、分组、字段均可随时可视化修改）</span>
+      </div>
+      <div id="templateGrid" class="template-grid"></div>
+    </div>
+
+    <div class="welcome-two-col">
+      <div class="welcome-box">
+        <div class="welcome-section-title">
+          <span>最近打开的项目</span>
+          <button id="openDataDirBtn" type="button" class="ghost" style="font-size:12px;min-height:24px">打开便携数据目录</button>
+        </div>
+        <div id="recentList" class="recent-list"></div>
+      </div>
+
+      <div class="welcome-box">
+        <div class="welcome-section-title"><span>一键导入旧版 HTML 关系图</span></div>
+        <div id="htmlDropZone" class="drop-zone">
+          <div style="font-size:28px">📥</div>
+          <strong>将旧版关系图 .html 拖拽至此</strong>
+          <small class="muted">支持无损迁移原版或焕新优化版 HTML 中的全部人物、关系、坐标布局与原表地址扫描图</small>
+          <button id="welcomeImportHtml" class="primary" type="button">选择 HTML 文件导入</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 2. 顶部主工作栏 ===================== -->
+<header id="appHeader" hidden>
+  <div class="brand">
+    <img src="../assets/icon.png" id="goHomeBtn" class="brand-logo" alt="返回启动台" title="返回项目启动台">
+    <div class="brand-text">
+      <div class="brand-title-row">
+        <h1 id="title" title="点击修改项目标题与副标题"></h1>
+        <span id="lockBadge" class="lock-badge" hidden title="该项目已启用 AES-256 密码加密">🔒 已加密</span>
+      </div>
+      <span class="brand-meta" id="count"></span>
+    </div>
+  </div>
+
+  <div class="view-tabs" role="group" aria-label="显示模式">
+    <button id="mapView" type="button" aria-pressed="true">星图</button>
+    <button id="tableView" type="button" aria-pressed="false">表格</button>
+  </div>
+
+  <div class="search">
+    <input type="search" id="search" aria-label="搜索人物" placeholder="搜索姓名、编号、自定义字段…" autocomplete="off">
+    <span class="kbd-hint">/</span>
+    <div id="matches" class="matches" hidden></div>
+  </div>
+
+  <div class="actions">
+    <button class="primary" id="add" type="button">＋ 人物</button>
+    <button id="openCustomize" type="button" title="零代码自定义关系类别、连线颜色、节点分组与档案字段">🎨 自定义</button>
+    <button id="openStats" type="button" title="数据统计与推定关系审核">
+      洞察 <span id="inferredBadge" class="badge-dot" hidden>0</span>
+    </button>
+    <button id="undoBtn" class="icon-btn" type="button" title="撤销 (Ctrl+Z)" disabled>↶</button>
+    <button id="redoBtn" class="icon-btn" type="button" title="重做 (Ctrl+Shift+Z)" disabled>↷</button>
+    <button id="themeToggle" class="icon-btn" type="button" title="切换深色 / 暖纸主题">☀️</button>
+
+    <button id="saveBtn" class="save-pill" type="button" data-state="ok" title="保存当前项目 (Ctrl+S)">
+      <span class="dot"></span><span id="saveStatus">已保存</span>
+    </button>
+
+    <div class="menu-wrap">
+      <button id="fileMenuBtn" type="button" aria-haspopup="menu" aria-expanded="false">文件与更多 ▾</button>
+      <div id="fileMenu" class="dropdown-menu" role="menu" hidden>
+        <div class="menu-label">项目管理</div>
+        <button id="menuHome" type="button">🏠 返回启动台 / 新建</button>
+        <button id="menuOpen" type="button">📂 打开 .atlas 项目…</button>
+        <button id="menuSaveAs" type="button">💾 另存为 .atlas…</button>
+        <button id="menuEncrypt" type="button">🔒 加密与密码设置</button>
+        <button id="menuBackups" type="button">🕒 自动备份与历史恢复</button>
+        <hr>
+        <div class="menu-label">导入与导出</div>
+        <button id="menuImportHtml" type="button">🔄 一键导入旧版 HTML…</button>
+        <button id="menuBatchImport" type="button">📥 批量导入（人物 / 关系 CSV）</button>
+        <button id="menuExportPng" type="button">🖼️ 导出高清星图 PNG</button>
+        <button id="menuExportHtml" type="button">🌐 导出单文件 HTML（分享查看）</button>
+        <button id="menuExportAnon" type="button">🕵️ 导出匿名分享 HTML</button>
+        <hr>
+        <button id="menuAbout" type="button">ℹ️ 关于 · 检查更新 · 快捷方式</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ===================== 3. 主工作区（星图 + 表格） ===================== -->
+<main class="workspace" id="space" hidden>
+  <canvas class="world" id="world" aria-label="互动人物关系图"></canvas>
+
+  <div id="pathBanner" class="path-banner" hidden>
+    <span id="pathText"></span>
+    <button id="clearPath" type="button" class="ghost">清除路径</button>
+  </div>
+  <div id="tooltip" class="tooltip" hidden></div>
+
+  <section id="roster" hidden aria-label="人物名录">
+    <div class="roster-bar">
+      <strong id="rosterCount"></strong>
+      <div id="tableFilters"></div>
+      <details id="columnPicker">
+        <summary>显示列 ▾</summary>
+        <div class="col-popover">
+          <div id="columnChoices"></div>
+          <button id="resetColumns" type="button">恢复默认列</button>
+        </div>
+      </details>
+      <span class="spacer"></span>
+      <button id="rosterPdf" type="button">导出 PDF</button>
+      <button id="rosterExcel" type="button">导出 Excel</button>
+      <button id="rosterWord" type="button">导出 Word</button>
+      <button id="fullTable" type="button">全表展示</button>
+    </div>
+    <div class="roster-scroll" id="tableScroll">
+      <table class="member-table">
+        <thead id="tableHead"></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details class="panel" id="panel" open>
+    <summary>筛选与画布设置</summary>
+
+    <label class="toggle-row"><input id="edgeMaster" type="checkbox" checked>显示关系连线</label>
+    <label class="toggle-row"><input id="auraToggle" type="checkbox" checked>显示同住/同组底纹</label>
+
+    <details id="edgeOptions" open>
+      <summary>关系类别与图例</summary>
+      <fieldset id="edgeKinds"><div class="legend" id="legend"></div></fieldset>
+      <div class="panel-actions">
+        <button id="quickEditEdgeTypes" type="button">＋ 自定义类别与颜色</button>
+      </div>
+    </details>
+
+    <details id="filters">
+      <summary>筛选人物</summary>
+      <label>所属分组<select id="fGroup"><option value="">全部分组</option></select></label>
+      <label>年龄段<select id="fAge"><option value="">全部年龄</option></select></label>
+      <label>活跃状态<select id="fActivity"><option value="">全部</option></select></label>
+      <label>婚姻状况<select id="fMarriage"><option value="">全部</option></select></label>
+      <label>在世情况<select id="fLife"><option value="">全部</option></select></label>
+      <label>关系状态<select id="fRel">
+        <option value="">全部</option>
+        <option value="connected">已有关系</option>
+        <option value="isolated">孤立（暂无关系）</option>
+      </select></label>
+      <div class="panel-actions"><button id="clearFilters" type="button">清除筛选</button></div>
+      <small id="fCount" style="display:block;margin-top:6px"></small>
+    </details>
+
+    <details id="lookSection">
+      <summary>外观与节点上色</summary>
+      <label>节点上色依据
+        <select id="colorBySelect">
+          <option value="group">按自定义分组上色</option>
+          <option value="age">按年龄段上色</option>
+        </select>
+      </label>
+      <label>配色主题
+        <select id="lookTheme">
+          <option value="night">深海星夜</option>
+          <option value="paper">暖纸晨光</option>
+        </select>
+      </label>
+      <label>画布背景
+        <select id="lookPattern">
+          <option value="stars">微光星尘</option>
+          <option value="dots">极简点阵</option>
+          <option value="grid">方格线</option>
+          <option value="plain">纯色底</option>
+        </select>
+      </label>
+      <label>字体风格
+        <select id="lookFont">
+          <option value="mixed">人文混排（推荐）</option>
+          <option value="wenkai">全局楷体</option>
+          <option value="sans">现代无衬线</option>
+          <option value="song">书卷宋体</option>
+        </select>
+      </label>
+      <label>星图姓名字号 <output id="labelSizeOut"></output><input type="range" id="lookLabelSize" min="11" max="24"></label>
+      <label>表格字号 <output id="tableSizeOut"></output><input type="range" id="lookTableSize" min="12" max="20"></label>
+      <div id="nodeColors"></div>
+      <div class="panel-actions">
+        <button id="quickEditGroups" type="button">管理分组颜色</button>
+        <button id="resetLook" type="button">恢复默认</button>
+      </div>
+    </details>
+
+    <details>
+      <summary>力导向与波动</summary>
+      <label>节点斥力 <output id="repOut"></output><input type="range" id="rep" min="1" max="100"></label>
+      <label>连线拉力 <output id="pullOut"></output><input type="range" id="pull" min="1" max="100"></label>
+      <label>海浪幅度 <output id="waveOut"></output><input type="range" id="wave" min="0" max="100"></label>
+      <div class="panel-actions">
+        <button type="button" id="pauseWave" aria-pressed="false">暂停波动</button>
+        <button type="button" id="relayout">重排布局</button>
+      </div>
+    </details>
+
+    <p class="hint">点右上「🎨 自定义」可零代码增删关系类别、连线颜色、线型、节点分组与档案字段。双击节点可固定位置。</p>
+  </details>
+
+  <button type="button" id="exitDisplay" class="primary" hidden>退出展示 (Esc)</button>
+
+  <div class="tools" id="toolsBar">
+    <button id="minus" type="button" title="缩小 (-)">−</button>
+    <span id="zoomReadout" class="zoom-readout">100%</span>
+    <button id="plus" type="button" title="放大 (+)">＋</button>
+    <span class="sep"></span>
+    <button id="fit" type="button" title="适应画布 (0)">适应画布</button>
+    <button id="toggleMinimap" type="button">小地图</button>
+    <button id="fullGraph" type="button">全图展示</button>
+  </div>
+
+  <div class="minimap-box" id="minimapBox">
+    <canvas id="minimap" width="296" height="200"></canvas>
+  </div>
+
+  <aside class="card" id="card" hidden>
+    <div class="cardhead">
+      <small id="cardType"></small>
+      <button class="close" id="close" type="button" aria-label="关闭卡片">×</button>
+    </div>
+    <div id="cardBody"></div>
+  </aside>
+</main>
+
+<!-- ===================== 4. 全部功能弹窗 ===================== -->
+
+<!-- 新建项目命名弹窗 -->
+<dialog id="newProjDlg">
+  <form id="newProjForm">
+    <div class="dlg-head"><h2 id="newProjHeading">新建关系星图</h2><button type="button" class="ghost" data-dismiss>关闭</button></div>
+    <div class="dlg-body form">
+      <p id="newProjDesc" class="muted"></p>
+      <label>关系图名称 *<input id="newProjTitle" maxlength="80" required placeholder="例如：大学校友关系图"></label>
+      <label>副标题 / 说明（选填）<input id="newProjSub" maxlength="80" placeholder="例如：2026 届通讯录"></label>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" data-dismiss>取消</button>
+      <button class="primary" type="submit">创建并开始</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- 傻瓜式可视化自定义中心 -->
+<dialog id="customizeDlg">
+  <div class="dlg-head">
+    <h2>🎨 可视化自定义中心（零代码实时生效）</h2>
+    <button type="button" class="ghost" data-dismiss>关闭</button>
+  </div>
+  <div class="dlg-tabs" role="tablist" id="customTabs">
+    <button type="button" role="tab" data-ctab="edges" aria-selected="true">关系类别与连线样式</button>
+    <button type="button" role="tab" data-ctab="groups" aria-selected="false">节点分组与配色</button>
+    <button type="button" role="tab" data-ctab="fields" aria-selected="false">自定义档案字段</button>
+    <button type="button" role="tab" data-ctab="project" aria-selected="false">项目标题与引擎开关</button>
+  </div>
+  <div class="dlg-body" id="customBody"></div>
+  <div class="dlg-foot">
+    <span class="muted" style="font-size:12px">所有修改点「应用并保存」后立即同步到星图、档案和表格</span>
+    <span class="spacer"></span>
+    <button type="button" data-dismiss>取消</button>
+    <button type="button" id="customSaveBtn" class="primary">应用并保存</button>
+  </div>
+</dialog>
+
+<!-- 加密与密码设置弹窗 -->
+<dialog id="encryptDlg">
+  <form id="encryptForm">
+    <div class="dlg-head"><h2>🔒 项目文件加密设置 (AES-256-GCM)</h2><button type="button" class="ghost" data-dismiss>关闭</button></div>
+    <div class="dlg-body form">
+      <div id="encryptStateBox" class="info-box"></div>
+      <label>设置新密码（留空则表示取消加密，明文保存）<input id="encPass1" type="password" autocomplete="new-password" placeholder="建议 6 位以上字母数字组合"></label>
+      <label>再次确认新密码<input id="encPass2" type="password" autocomplete="new-password" placeholder="再次输入新密码"></label>
+      <p id="encError" class="error"></p>
+      <small class="muted">⚠️ 请务必牢记密码：软件采用本地 AES-256-GCM 强加密且无云端服务器，密码遗忘将无法找回文件内容。</small>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" id="encRemoveBtn" class="danger" hidden>取消加密</button>
+      <span class="spacer"></span>
+      <button type="button" data-dismiss>关闭</button>
+      <button type="submit" class="primary">保存加密设置</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- 打开加密文件输密码弹窗 -->
+<dialog id="unlockDlg">
+  <form id="unlockForm">
+    <div class="dlg-head"><h2>🔑 解锁加密星图文件</h2><button type="button" class="ghost" data-dismiss>关闭</button></div>
+    <div class="dlg-body form">
+      <p id="unlockHint" class="muted"></p>
+      <label>请输入打开密码<input id="unlockPass" type="password" required autocomplete="current-password" placeholder="输入文件密码"></label>
+      <p id="unlockError" class="error"></p>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" data-dismiss>取消</button>
+      <button type="submit" class="primary">解锁并打开</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- 自动备份与历史恢复弹窗 -->
+<dialog id="backupDlg">
+  <div class="dlg-head"><h2>🕒 自动备份与历史快照</h2><button type="button" class="ghost" data-dismiss>关闭</button></div>
+  <div class="dlg-body form">
+    <div class="info-box" style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">
+      <label class="checkbox-inline"><input type="checkbox" id="bkEnabled"> 启用自动备份</label>
+      <label class="checkbox-inline"><input type="checkbox" id="bkOnSave"> 每次保存时备份</label>
+      <label style="display:inline-flex;align-items:center;gap:6px">定时每 <input id="bkInterval" type="number" min="1" max="120" style="width:62px"> 分钟备份</label>
+      <label style="display:inline-flex;align-items:center;gap:6px">最多保留 <input id="bkMaxKeep" type="number" min="3" max="100" style="width:62px"> 份</label>
+    </div>
+    <div class="summary-actions">
+      <button type="button" id="bkNowBtn" class="primary">立即创建一份快照</button>
+      <button type="button" id="bkOpenFolderBtn">📂 打开备份文件夹</button>
+    </div>
+    <div id="backupList"></div>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" data-dismiss class="primary">完成</button>
+  </div>
+</dialog>
+
+<!-- 批量导入（人物 CSV + 关系 CSV） -->
+<dialog id="importDlg">
+  <div class="dlg-head"><h2>📥 批量导入（CSV 表格）</h2><button type="button" class="ghost" data-dismiss>关闭</button></div>
+  <div class="dlg-tabs" role="tablist" id="importTabs">
+    <button type="button" role="tab" data-itab="people" aria-selected="true">批量导入人物</button>
+    <button type="button" role="tab" data-itab="edges" aria-selected="false">批量导入关系连线</button>
+  </div>
+  <div class="dlg-body form" id="importBody">
+    <div id="impPeoplePane" class="form">
+      <p class="muted">支持 UTF-8 / Excel 另存的 CSV。自动识别基础列（姓名、编号、分组、年龄、婚姻、在世情况、活跃状态、手机、住家电话、电邮、地址、备注）以及你自定义的任意档案字段！</p>
+      <label>选择人物 CSV 文件<input id="csvPeopleFile" type="file" accept=".csv,text/csv"></label>
+      <label class="checkbox-inline"><input id="csvSkipDup" type="checkbox" checked> 跳过已有相同姓名或编号的人物</label>
+      <div id="csvPeoplePreview" class="info-box" hidden></div>
+    </div>
+    <div id="impEdgesPane" class="form" hidden>
+      <p class="muted">表头格式：<code>人物A, 人物B, A称B, B称A, 关系类别, 线上标签</code>。若人物A/B 尚未在名录中，勾选下方选项可自动创建人物节点！</p>
+      <label>选择关系 CSV 文件<input id="csvEdgesFile" type="file" accept=".csv,text/csv"></label>
+      <label class="checkbox-inline"><input id="csvAutoCreateNode" type="checkbox" checked> 若关系表里的人物尚未入册，自动新增人物</label>
+      <div id="csvEdgesPreview" class="info-box" hidden></div>
+    </div>
+  </div>
+  <div class="dlg-foot">
+    <button id="csvDownloadSample" type="button" class="ghost">下载当前范例 CSV</button>
+    <span class="spacer"></span>
+    <button type="button" data-dismiss>取消</button>
+    <button id="csvDoImport" type="button" class="primary" disabled>确认导入</button>
+  </div>
+</dialog>
+
+<!-- 完整档案弹窗 -->
+<dialog id="detailDlg">
+  <div class="dlg-head"><h2 id="detailName"></h2><button type="button" class="ghost" data-dismiss>关闭</button></div>
+  <div class="dlg-body register-view" id="detailBody"></div>
+</dialog>
+
+<!-- 新增/编辑人物弹窗 -->
+<dialog id="personDlg">
+  <form id="personForm" style="display:flex;flex-direction:column;max-height:90dvh;overflow:hidden">
+    <div class="dlg-head"><h2 id="personTitle"></h2><button type="button" class="ghost" data-dismiss>关闭</button></div>
+    <div class="dlg-tabs" role="tablist" id="personTabs">
+      <button type="button" role="tab" data-tab="basic" aria-selected="true">基本资料</button>
+      <button type="button" role="tab" data-tab="custom" aria-selected="false">自定义字段</button>
+      <button type="button" role="tab" data-tab="contact" aria-selected="false">联系方式</button>
+      <button type="button" role="tab" data-tab="reg" aria-selected="false" id="tabChurchReg">教会登记</button>
+      <button type="button" role="tab" data-tab="memo" aria-selected="false">备注与照片</button>
+    </div>
+    <div class="dlg-body form">
+      <div data-pane="basic" class="form">
+        <div class="member-fields">
+          <label>姓名或称呼 *<input id="pname" maxlength="65" required></label>
+          <label>编号（选填）<input id="pcode" maxlength="40"></label>
+          <label>所属分组<select id="pgroup"><option value="">未分组</option></select></label>
+          <label>年龄<input id="age" type="number" min="0" max="150" step="1" placeholder="待补"></label>
+          <label>婚姻状况<select id="marriage"><option value="">待补</option></select></label>
+          <label>活跃状态<select id="activity"><option value="">待补</option></select></label>
+          <label>在世情况<select id="life"><option value="">待补</option></select></label>
+        </div>
+      </div>
+      <div data-pane="custom" class="form" hidden>
+        <div id="customFieldsEdit" class="member-fields"></div>
+      </div>
+      <div data-pane="contact" class="form" hidden>
+        <div id="contactEdit" class="form"></div>
+      </div>
+      <div data-pane="reg" class="form" hidden>
+        <div id="registrationEdit" class="form"></div>
+      </div>
+      <div data-pane="memo" class="form" hidden>
+        <label>头像近照<input id="photo" type="file" accept="image/*"></label>
+        <label id="removeWrap" class="checkbox-inline" hidden><input type="checkbox" id="removePhoto"> 移除原照片</label>
+        <label>备注<textarea id="memo" rows="5" maxlength="5000"></textarea></label>
+      </div>
+      <p class="error" id="pError"></p>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" id="pDelete" class="danger" hidden>删除此人物</button>
+      <span class="spacer"></span>
+      <button type="button" data-dismiss>取消</button>
+      <button class="primary" id="pSave" type="submit">保存人物</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- 添加/编辑关系弹窗 -->
+<dialog id="edgeDlg">
+  <form id="edgeForm" style="display:flex;flex-direction:column;max-height:90dvh;overflow:hidden">
+    <div class="dlg-head"><h2 id="edgeHeading">编辑关系</h2><button type="button" class="ghost" data-dismiss>关闭</button></div>
+    <div class="dlg-body form">
+      <p id="origin" class="muted"></p>
+      <div class="picker-wrap">
+        <label>另一位人物 *
+          <input id="target" required autocomplete="off" placeholder="输入姓名或编号搜索，或直接输入新姓名">
+        </label>
+        <div id="targetList" class="picker-list" hidden></div>
+      </div>
+      <small id="targetHint" class="muted"></small>
+      <div class="member-fields">
+        <label><span id="roleA"></span><input id="asA" maxlength="30" placeholder="例如：同事 / 女儿"></label>
+        <label><span id="roleB"></span><input id="asB" maxlength="30" placeholder="例如：同事 / 父亲"></label>
+      </div>
+      <div class="member-fields">
+        <label>关系类别<select id="kind"></select></label>
+        <label>线上标签<input id="caption" maxlength="35" placeholder="例如：朋友 / 父女"></label>
+      </div>
+      <p id="eError" class="error"></p>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" id="eDelete" class="danger" hidden>删除关系</button>
+      <span class="spacer"></span>
+      <button type="button" data-dismiss>取消</button>
+      <button class="primary" type="submit">保存关系</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- 统计与推定审核看板弹窗 -->
+<dialog id="statsDlg">
+  <div class="dlg-head"><h2>名录洞察与推定审核</h2><button type="button" class="ghost" data-dismiss>关闭</button></div>
+  <div class="dlg-tabs" role="tablist" id="statsTabs">
+    <button type="button" role="tab" data-stab="overview" aria-selected="true">数据概览</button>
+    <button type="button" role="tab" data-stab="inferred" aria-selected="false">推定关系审核</button>
+    <button type="button" role="tab" data-stab="isolated" aria-selected="false">孤立人物</button>
+  </div>
+  <div class="dlg-body" id="statsBody"></div>
+</dialog>
+
+<!-- 导出 Office / PDF 弹窗 -->
+<dialog id="officeDlg">
+  <div class="dlg-head"><h2 id="officeHeading">导出名录</h2><button type="button" class="ghost" data-dismiss>关闭</button></div>
+  <div class="dlg-body form">
+    <label>名录标题<input id="officeTitle" maxlength="90"></label>
+    <label>人物范围
+      <select id="officeScope">
+        <option value="filtered">当前搜索和筛选结果</option>
+        <option value="all">全部人物</option>
+      </select>
+    </label>
+    <p id="officeCount" class="muted"></p>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" data-dismiss>取消</button>
+    <button id="officeDownload" class="primary" type="button">导出文件</button>
+  </div>
+</dialog>
+
+<!-- 关于、内置检查更新与快捷方式弹窗 -->
+<dialog id="aboutDlg">
+  <div class="dlg-head"><h2>关于 关系星图 Atlas</h2><button type="button" class="ghost" data-dismiss>关闭</button></div>
+  <div class="dlg-body form">
+    <div class="about-card">
+      <img src="../assets/icon.png" alt="Logo">
+      <div>
+        <h3 style="font-size:18px;font-family:var(--font-display)">关系星图 Atlas <span id="aboutVer" style="color:var(--accent)">v1.0</span></h3>
+        <p class="muted" style="margin-top:3px">制作者：<strong id="aboutAuthor" style="color:var(--ink)">三日</strong> · Windows 绿色便携版</p>
+        <small class="muted" id="aboutDataPath"></small>
+      </div>
+    </div>
+
+    <div class="summary-actions">
+      <button type="button" id="aboutShortcutBtn" class="primary">📌 创建桌面快捷方式</button>
+      <button type="button" id="aboutOpenDataBtn">📂 打开便携数据目录</button>
+    </div>
+
+    <div class="info-box form" style="gap:8px">
+      <strong>🔄 检查软件更新</strong>
+      <label>更新清单 URL（可选，指向 GitHub / Gitee / 静态服务器上的 <code>version.json</code>）
+        <input id="updateUrlInput" type="url" placeholder="例如：https://your-site.com/atlas-version.json">
+      </label>
+      <label class="checkbox-inline"><input type="checkbox" id="autoCheckUpdateChk"> 启动软件时自动静默检查更新</label>
+      <div class="summary-actions">
+        <button type="button" id="checkUpdateBtn">立即检查更新</button>
+        <button type="button" id="copyVersionSchemaBtn" class="ghost">复制 version.json 范例</button>
+      </div>
+      <div id="updateResult" class="muted"></div>
+    </div>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" data-dismiss class="primary">关闭</button>
+  </div>
+</dialog>
+
+<div id="toast" role="status" hidden></div>
+
+<script src="presets.js"></script>
+<script src="exporters.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
